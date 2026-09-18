@@ -13,7 +13,75 @@
 
 ## Current State
 
-### (2026-07-26) SEO + compliance pass — **LIVE ON `aucword.com`, hosted on Vercel**
+### (2026-09-18) — Android went GA on Google Play; the site now routes visitors to the right store and `/android` is gone
+
+**`main` @ `95d9f4a`, pushed. Deployed as `dpl_7K3W4c4p…` (READY, production) and verified live.**
+
+Aucword for Android was approved and published on Google Play today
+(`com.aucword`, 1.0.0), which made the site wrong in **six places, not the one or
+two that were obvious**:
+
+1. `index.html` hero pitched "Join the closed beta" to Android UAs
+2. Every CTA was App Store only — no Play path for anyone
+3. JSON-LD said `"operatingSystem": "iOS 17.0 or later"` with Apple-only install URLs
+4. `android.html` sent people to `play.google.com/apps/testing/com.aucword` — a
+   **live dead end**, the opt-in for a closed test that no longer gates anything
+5. **`llms.txt` told answer engines Aucword was "a free iOS app" with Android "in
+   closed testing"** — the file written specifically for AI answer engines
+6. `support.html` and `404.html` linked only Apple
+
+**What shipped:**
+- **Both store buttons ship in the markup.** A UA check hides the store the visitor
+  can't install from and promotes the survivor to the gradient primary. Desktop,
+  unrecognised UAs and the **no-JS path keep both**, which is the correct result
+  rather than a degraded one. iPadOS is caught via `maxTouchPoints` because it
+  reports a Macintosh UA.
+- **Play links carry attribution** — `referrer=utm_source%3Dwebsite…utm_campaign%3D…`
+  reusing the same campaign names the App Store links use (`website_nav`,
+  `website_hero`, `website_final`, `website_support`, `website_404`, `website_faq`).
+  Without it every Play install lands as organic.
+- **New `play_store_clicked` event**, mirroring `app_store_clicked` rather than
+  overloading it, so existing charts keep their history.
+- **`/android` deleted**, with a redirect to `/` in `vercel.json`. The URL was
+  indexed and in the sitemap at priority 0.8, so a 404 would have been strictly
+  worse than repointing it.
+- **The hero rating line is no longer a link.** The social proof is App Store
+  ratings specifically so the text stays, but as a link it sent Android visitors
+  to a store they can't install from. Now a `<p>`, hover state removed.
+
+**Verified live on `https://aucword.com`:** `/android` **308 → `/` → 200**;
+`/android.html` 308 → `/android` → `/`; `/`, `/support`, `/privacy`,
+`/delete-account`, `/llms.txt`, `/sitemap.xml` all 200; custom 404 still fires.
+Homepage carries 6 `play.google.com` links, zero "closed beta" / "Android beta" /
+`hero-android` strings, and `<p class="hero-rating">` with no anchor.
+
+**⚠️ Vercel emits `308`, not `301`, for `"permanent": true`.** Same
+canonicalization signal to search engines and it additionally preserves the
+request method — but don't go looking for a 301 in the headers and conclude the
+redirect is broken.
+
+**✅ CORRECTION — the assistant CAN see this site now.** The 2026-07-26 note below
+says visual changes need a screenshot from the user because the site is blocked by
+browser policy and the preview tool times out. **That is no longer true.** Serving
+the working tree with `python3 -m http.server 8777` and driving Chrome at
+`http://127.0.0.1:8777/` works, renders, screenshots, and allows measuring the DOM
+with JS. That loop caught a real defect this session: a one-sided `margin-left`
+on the second store button was counted in the centring and pushed it ~6px
+off-axis when the two wrapped onto separate lines. Measured at 0px off-centre
+after switching to symmetric side margins. **Render locally; don't ask for a
+screenshot.**
+
+**Open / next:**
+1. **Resubmit the sitemap in Search Console** so Google drops `/android` rather
+   than waiting for a recrawl.
+2. **Watch `play_store_clicked`** — brand-new event. If it doesn't appear within a
+   day of real traffic, the wiring is wrong, not the traffic.
+3. Carried from 07-26 and still unfixed: **`www.aucword.com` serves 200 rather
+   than redirecting** to the apex.
+
+---
+
+### Prior snapshot (2026-07-26) — SEO + compliance pass — **LIVE ON `aucword.com`, hosted on Vercel**
 
 Implemented from `~/Downloads/aucword-seo-plan.md` (§2 items, email-capture form deliberately skipped) plus compliance work the plan did not cover. Branch `feat/seo-and-compliance` (3 commits) merged to `main` and pushed; Vercel redeployed in ~10s.
 
