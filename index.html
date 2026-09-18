@@ -280,30 +280,30 @@
 
     .hero-note a:hover { border-bottom-color: var(--lavender); }
 
-    /* ─── ANDROID BETA CTA ─── */
-    .hero-android {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      margin-top: 18px;
-      padding: 12px 20px;
+    /* ─── SECOND STORE BUTTON ───
+       Both store buttons ship in the markup so the no-JS and unknown-device
+       cases stay correct. The script promotes whichever matches the visitor's
+       device by removing --alt, and hides the other. Kept as inline-flex rather
+       than a flex row so the buttons inherit the hero's existing alignment. */
+    /* Symmetric side margins, not margin-left alone: when the two buttons wrap
+       onto separate lines in a centred container, a one-sided margin is counted
+       in the centring and pushes the second button off-axis. */
+    .btn-app-store + .btn-app-store {
+      margin: 12px 6px 0 6px;
+    }
+
+    .btn-app-store--alt {
       background: var(--navy-light);
       border: 1px solid rgba(197,184,245,0.35);
-      border-radius: 12px;
       color: var(--white-90);
-      text-decoration: none;
-      font-size: 15px;
-      transition: border-color 0.2s ease, transform 0.2s ease;
     }
 
-    .hero-android:hover {
+    .btn-app-store--alt:hover {
       border-color: var(--lavender);
-      transform: translateY(-1px);
+      box-shadow: none;
     }
 
-    .hero-android strong { color: var(--lavender); font-weight: 700; }
-    .hero-android-icon { font-size: 17px; line-height: 1; }
-    .hero-android[hidden] { display: none; }
+    .btn-app-store[hidden] { display: none; }
 
     /* ─── PHONE SCREENSHOT ─── */
     .phone-wrap {
@@ -621,10 +621,16 @@
         "alternateName": "Aucword — eBay Auction Tracker",
         "applicationCategory": "ShoppingApplication",
         "applicationSubCategory": "Auction Tracker",
-        "operatingSystem": "iOS 17.0 or later",
+        "operatingSystem": "iOS 17.0 or later; Android 8.0 or later",
         "url": "https://aucword.com/",
-        "installUrl": "https://apps.apple.com/us/app/aucword-auction-notifications/id6759997767",
-        "downloadUrl": "https://apps.apple.com/us/app/aucword-auction-notifications/id6759997767",
+        "installUrl": [
+          "https://apps.apple.com/us/app/aucword-auction-notifications/id6759997767",
+          "https://play.google.com/store/apps/details?id=com.aucword"
+        ],
+        "downloadUrl": [
+          "https://apps.apple.com/us/app/aucword-auction-notifications/id6759997767",
+          "https://play.google.com/store/apps/details?id=com.aucword"
+        ],
         "screenshot": "https://aucword.com/screenshot.png",
         "description": "Aucword tracks your eBay auctions in real time with live countdowns, price-target alerts, a Lock Screen countdown, and a home screen widget. Built for sports card and collectibles buyers.",
         "featureList": [
@@ -734,7 +740,7 @@
             "name": "Is there an Android version?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Aucword for Android is in closed testing on Google Play and open to join. Joining takes two steps — join the tester Google Group, then opt in on Google Play. Full instructions are at https://aucword.com/android. A public release follows once the closed test wraps up."
+              "text": "Yes. Aucword for Android is out now on Google Play at https://play.google.com/store/apps/details?id=com.aucword, free, and requires Android 8.0 or later. The same account works on both platforms — sign in and your eBay connection, watchlist, and price targets carry across."
             }
           },
           {
@@ -781,17 +787,27 @@
       } catch (e) { /* no-op: attribution must never break the page */ }
     })();
 
-    // Android visitors can't use the App Store button that dominates this page,
-    // so surface the closed-beta path to them specifically. Everyone else keeps
-    // a single unambiguous CTA. Runs on DOMContentLoaded because the target
-    // element lives further down the document than this script.
+    // Both store buttons are in the HTML. On a device we recognise, drop the
+    // store that visitor can't install from and promote the survivor to the
+    // primary treatment. Desktop and anything unrecognised keep both, which is
+    // also the no-JS result. Runs on DOMContentLoaded because the buttons live
+    // further down the document than this script.
     (function () {
       try {
-        if (!/Android/i.test(navigator.userAgent)) return;
-        posthog.register({ visitor_platform: 'android' });
+        var ua = navigator.userAgent;
+        var isAndroid = /Android/i.test(ua);
+        // iPadOS reports a Macintosh UA; touch points are what separate it from a Mac.
+        var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+                    (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+        if (isAndroid === isIOS) return;              // both false, or a UA claiming both
+        posthog.register({ visitor_platform: isAndroid ? 'android' : 'ios' });
         document.addEventListener('DOMContentLoaded', function () {
-          var el = document.getElementById('hero-android');
-          if (el) el.hidden = false;
+          var drop = isAndroid ? '.js-store-apple' : '.js-store-play';
+          var keep = isAndroid ? '.js-store-play' : '.js-store-apple';
+          document.querySelectorAll(drop).forEach(function (el) { el.hidden = true; });
+          document.querySelectorAll(keep).forEach(function (el) {
+            el.classList.remove('btn-app-store--alt');
+          });
         });
       } catch (e) { /* no-op */ }
     })();
@@ -805,15 +821,10 @@
     <img src="/logo.png" width="400" height="211" alt="Aucword" />
     <span>Aucword</span>
   </a>
-  <a href="https://apps.apple.com/app/apple-store/id6759997767?pt=128248580&amp;ct=website_nav&amp;mt=8" class="nav-badge" style="text-decoration:none;" onclick="posthog.capture('app_store_clicked',{location:'header'})">
+  <span class="nav-badge">
     <span class="dot"></span>
-    Available on iOS
-  </a>
-  <!-- ANDROID: currently in closed testing — the join flow lives on /android and is
-       surfaced in the hero (Android UAs only), the hero note, the FAQ, and the footer.
-       The badge above stays iOS-only on purpose: a closed beta with limited spots
-       shouldn't read as "available on Android" in the nav. When the Play listing goes
-       public, replace this badge with a two-badge row and add play_store_clicked. -->
+    Available on iOS &amp; Android
+  </span>
 </nav>
 
 <!-- HERO -->
@@ -822,7 +833,7 @@
   <div class="hero-copy">
     <div class="hero-badge">
       <span class="badge-dot"></span>
-      Now available on the App Store
+      Now on the App Store &amp; Google Play
     </div>
 
     <h1>Stop losing eBay auctions <em class="grad-text">while you're not watching.</em></h1>
@@ -832,9 +843,13 @@
     </p>
 
     <div class="hero-ctas">
-      <a href="https://apps.apple.com/app/apple-store/id6759997767?pt=128248580&amp;ct=website_hero&amp;mt=8" class="btn-app-store" onclick="posthog.capture('app_store_clicked',{location:'hero'})">
+      <a href="https://apps.apple.com/app/apple-store/id6759997767?pt=128248580&amp;ct=website_hero&amp;mt=8" class="btn-app-store js-store-apple" onclick="posthog.capture('app_store_clicked',{location:'hero'})">
         <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M14.05 10.9c-.02-2.03 1.66-3.01 1.74-3.06-0.95-1.38-2.42-1.57-2.94-1.59-1.26-.13-2.46.74-3.1.74-.64 0-1.63-.72-2.68-.7-1.38.02-2.66.8-3.37 2.03-1.44 2.49-.37 6.18 1.04 8.2.69 1 1.51 2.11 2.59 2.07 1.04-.04 1.43-.67 2.69-.67 1.25 0 1.61.67 2.71.65 1.12-.02 1.83-1.01 2.51-2.02.8-1.16 1.12-2.29 1.14-2.35-.03-.01-2.2-.84-2.23-3.3zM11.97 4.77c.57-.69.96-1.65.85-2.6-.82.03-1.82.54-2.4 1.22-.53.6-.99 1.57-.87 2.5.92.07 1.86-.46 2.42-1.12z"/></svg>
         Download for Free
+      </a>
+      <a href="https://play.google.com/store/apps/details?id=com.aucword&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dweb%26utm_campaign%3Dwebsite_hero" class="btn-app-store btn-app-store--alt js-store-play" onclick="posthog.capture('play_store_clicked',{location:'hero'})">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.2c-.3.3-.5.7-.5 1.2v17.2c0 .5.2.9.5 1.2l.1.1 9.6-9.6v-.2L3.7 2.1l-.1.1zm12.9 6.4L5.9 2.5l-.2-.1 8.5 8.5 2.3-2.3zm3.2 1.8-2.6-1.5-2.5 2.5 2.5 2.5 2.6-1.5c.8-.4.8-1.6 0-2zm-3.2 4.8-2.3-2.3-8.5 8.5.2-.1 10.6-6.1z"/></svg>
+        Get it on Google Play
       </a>
     </div>
 
@@ -843,17 +858,7 @@
       <span><strong>5.0</strong> from 4 ratings on the App Store</span>
     </a>
 
-    <!-- Android visitors get their own line rather than a rewritten primary CTA:
-         iOS is the shipping product, the beta has limited spots, and a two-button
-         hero splits attention for the 90% of traffic that can't use the beta.
-         Hidden by default and revealed for Android UAs by the script below — the
-         static link in .hero-note stays as the no-JS path. -->
-    <a href="/android" class="hero-android" id="hero-android" hidden onclick="posthog.capture('android_beta_cta_clicked',{location:'hero'})">
-      <span class="hero-android-icon" aria-hidden="true">🤖</span>
-      <span>On Android? <strong>Join the closed beta</strong> &rarr;</span>
-    </a>
-
-    <p class="hero-note">Free · iOS 17+ · <a href="/android" onclick="posthog.capture('android_beta_cta_clicked',{location:'hero_note'})">Android beta open</a> · eBay account required</p>
+    <p class="hero-note">Free · iOS 17+ and Android 8+ · eBay account required</p>
   </div>
 
   <!-- App screenshot -->
@@ -971,7 +976,7 @@
 
   <details class="faq-item" ontoggle="if(this.open)posthog.capture('faq_opened',{question:'android'})">
     <summary>Is there an Android version?</summary>
-    <div class="faq-answer">Aucword for Android is in closed testing on Google Play right now, and you can join it. It takes joining a tester group and opting in — the <a href="/android" onclick="posthog.capture('android_beta_cta_clicked',{location:'faq'})">Android beta page</a> walks through both steps. A public release follows once the test wraps up.</div>
+    <div class="faq-answer">Yes — Aucword for Android is <a href="https://play.google.com/store/apps/details?id=com.aucword&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dweb%26utm_campaign%3Dwebsite_faq" onclick="posthog.capture('play_store_clicked',{location:'faq'})">out now on Google Play</a>, free, on Android 8.0 and later. Sign in with the same account and your eBay connection, watchlist, and price targets carry across both platforms.</div>
   </details>
 
   <details class="faq-item" ontoggle="if(this.open)posthog.capture('faq_opened',{question:'delete_account'})">
@@ -983,19 +988,22 @@
 <!-- FINAL CTA -->
 <section class="cta-section">
   <h2>Your next win is<br/><em class="grad-text">waiting in your watchlist.</em></h2>
-  <p>Aucword is free on the App Store. Download it and never miss another auction.</p>
+  <p>Aucword is free on the App Store and Google Play. Download it and never miss another auction.</p>
 
-  <a href="https://apps.apple.com/app/apple-store/id6759997767?pt=128248580&amp;ct=website_final&amp;mt=8" class="btn-app-store" onclick="posthog.capture('app_store_clicked',{location:'final'})">
+  <a href="https://apps.apple.com/app/apple-store/id6759997767?pt=128248580&amp;ct=website_final&amp;mt=8" class="btn-app-store js-store-apple" onclick="posthog.capture('app_store_clicked',{location:'final'})">
     <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M14.05 10.9c-.02-2.03 1.66-3.01 1.74-3.06-0.95-1.38-2.42-1.57-2.94-1.59-1.26-.13-2.46.74-3.1.74-.64 0-1.63-.72-2.68-.7-1.38.02-2.66.8-3.37 2.03-1.44 2.49-.37 6.18 1.04 8.2.69 1 1.51 2.11 2.59 2.07 1.04-.04 1.43-.67 2.69-.67 1.25 0 1.61.67 2.71.65 1.12-.02 1.83-1.01 2.51-2.02.8-1.16 1.12-2.29 1.14-2.35-.03-.01-2.2-.84-2.23-3.3zM11.97 4.77c.57-.69.96-1.65.85-2.6-.82.03-1.82.54-2.4 1.22-.53.6-.99 1.57-.87 2.5.92.07 1.86-.46 2.42-1.12z"/></svg>
     Download for Free
   </a>
+  <a href="https://play.google.com/store/apps/details?id=com.aucword&amp;referrer=utm_source%3Dwebsite%26utm_medium%3Dweb%26utm_campaign%3Dwebsite_final" class="btn-app-store btn-app-store--alt js-store-play" onclick="posthog.capture('play_store_clicked',{location:'final'})">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3.6 2.2c-.3.3-.5.7-.5 1.2v17.2c0 .5.2.9.5 1.2l.1.1 9.6-9.6v-.2L3.7 2.1l-.1.1zm12.9 6.4L5.9 2.5l-.2-.1 8.5 8.5 2.3-2.3zm3.2 1.8-2.6-1.5-2.5 2.5 2.5 2.5 2.6-1.5c.8-.4.8-1.6 0-2zm-3.2 4.8-2.3-2.3-8.5 8.5.2-.1 10.6-6.1z"/></svg>
+        Get it on Google Play
+      </a>
 </section>
 
 <!-- FOOTER -->
 <footer>
   <p>&copy; 2026 Aucword. All rights reserved.</p>
   <div class="footer-links">
-    <a href="/android" onclick="posthog.capture('android_beta_cta_clicked',{location:'footer'})">Android beta</a>
     <a href="/support" onclick="posthog.capture('support_link_clicked',{location:'footer'})">Support</a>
     <a href="/privacy" onclick="posthog.capture('policy_link_clicked',{policy:'privacy'})">Privacy</a>
     <a href="/delete-account" onclick="posthog.capture('policy_link_clicked',{policy:'delete_account'})">Delete account</a>
