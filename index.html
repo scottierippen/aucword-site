@@ -216,13 +216,12 @@
       align-items: center;
       gap: 10px;
       margin-top: 18px;
+      margin-bottom: 0;   /* it's a <p> now; drop the UA block-end margin */
       text-decoration: none;
       color: var(--white-60);
       font-size: 14px;
       animation: fadeUp 0.6s ease-out 0.35s both;
     }
-
-    .hero-rating:hover { color: var(--white); }
 
     .hero-rating .stars {
       color: var(--yellow);
@@ -853,10 +852,10 @@
       </a>
     </div>
 
-    <a href="https://apps.apple.com/app/apple-store/id6759997767?pt=128248580&amp;ct=website_rating&amp;mt=8" class="hero-rating" onclick="posthog.capture('app_store_clicked',{location:'rating'})">
+    <p class="hero-rating">
       <span class="stars" aria-hidden="true">★★★★★</span>
       <span><strong>5.0</strong> from 4 ratings on the App Store</span>
-    </a>
+    </p>
 
     <p class="hero-note">Free · iOS 17+ and Android 8+ · eBay account required</p>
   </div>
