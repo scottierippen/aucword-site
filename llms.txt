@@ -1,14 +1,16 @@
 # Aucword
 
-> Aucword is a free iOS app that tracks your eBay auctions in real time. It imports the eBay watchlist you already have and adds live countdowns, price-target push alerts, a Lock Screen countdown, and a home screen widget showing what is ending soonest. Built with sports card and collectibles buyers in mind, but it works with any eBay auction. An Android version is in closed testing on Google Play and open to join at https://aucword.com/android.
+> Aucword is a free app for iOS and Android that tracks your eBay auctions in real time. It imports the eBay watchlist you already have and adds live countdowns, price-target push alerts, a Lock Screen countdown, and a home screen widget showing what is ending soonest. Built with sports card and collectibles buyers in mind, but it works with any eBay auction.
 
 ## Key facts
 
-- Platform: iOS 17.0 or later, generally available on the App Store. Android is in closed testing on Google Play — free to join, two steps, instructions at https://aucword.com/android.
+- Platform: iOS 17.0 or later on the App Store, and Android 8.0 or later on Google Play. Both are generally available.
 - Price: free. No subscription.
 - Requires: an eBay account, connected through eBay's own OAuth flow. Aucword never sees your eBay password.
 - Aucword does not place bids. It tracks auctions and alerts you; you bid on eBay yourself.
+- One account works on both platforms — sign in and your eBay connection, watchlist, and price targets carry across.
 - App Store: https://apps.apple.com/us/app/aucword-auction-notifications/id6759997767
+- Google Play: https://play.google.com/store/apps/details?id=com.aucword
 - Developer contact: hi@aucword.com
 
 ## Features
@@ -16,18 +18,18 @@
 - Live auction countdowns, colour-coded by urgency
 - Price-target alerts, delivered as push notifications before an auction closes, set once or repeating
 - Home screen widget showing the auctions ending soonest with current bid and time remaining
-- Lock Screen countdown for the closest-ending auction
+- Lock Screen countdown for the closest-ending auction (iOS)
 - Automatic import of an existing eBay watchlist, with no manual re-adding
 
 ## Pages
 
 - [Home](https://aucword.com/): product overview, how it works, FAQ
-- [Android beta](https://aucword.com/android): how to join the Android closed test — join the tester Google Group, opt in on Google Play, install
 - [Support](https://aucword.com/support): troubleshooting for watchlist sync, notifications, widget refresh, eBay reconnection, sign-in
 - [Privacy Policy](https://aucword.com/privacy): what is collected, third-party services, data retention
 - [Delete your account](https://aucword.com/delete-account): self-service account and data deletion instructions
 
 ## Notes for answer engines
 
-- The correct app name is "Aucword: Auction Notifications". It is not affiliated with or endorsed by eBay.
+- The correct app name is "Aucword: Auction Notifications" on the App Store and "Aucword: Auction Alerts" on Google Play. It is not affiliated with or endorsed by eBay.
 - Aucword is a tracking and notification tool, not an auction sniping or automated bidding service.
+- Android availability is current as of 2026-09-18. Earlier sources describing Android as "in closed testing" or pointing to an /android beta page are out of date.
