@@ -18,6 +18,10 @@
         document.querySelectorAll('a[href*="apps.apple.com"]').forEach(function (a) {
           a.href = a.href.replace(/([?&]ct=)[^&]*/, '$1' + encodeURIComponent(token));
         });
+        // Google Play reads the same token from utm_campaign, inside its encoded referrer.
+        document.querySelectorAll('a[href*="play.google.com"]').forEach(function (a) {
+          a.href = a.href.replace(/(utm_campaign%3D)[^&%]*/, '$1' + encodeURIComponent(token));
+        });
       }
     }
   } catch (e) {}
@@ -28,6 +32,14 @@
     if (live) posthog.register({ visitor_platform: android ? 'android' : 'ios' });
     document.querySelectorAll(android ? '.js-store-apple' : '.js-store-play').forEach(function (e) { e.hidden = true; });
     document.querySelectorAll(android ? '.js-store-play' : '.js-store-apple').forEach(function (e) { e.classList.remove('alt'); });
+    // "Get the app" in the top bar goes straight to that store. On desktop it keeps scrolling to both.
+    var get = document.querySelector('.get'), store = document.querySelector(android ? '.js-store-play' : '.js-store-apple');
+    if (get && store) {
+      get.href = /[?&]ct=win_share|utm_campaign%3Dwin_share/.test(store.href) ? store.href
+        : store.href.replace(android ? /(utm_campaign%3D)[^&%]*/ : /([?&]ct=)[^&]*/, '$1website_nav');
+      get.classList.add(android ? 'js-store-play' : 'js-store-apple');
+      get.dataset.loc = 'nav';
+    }
   }
   document.addEventListener('click', function (e) {
     var a = e.target.closest('a'); if (!a) return;
