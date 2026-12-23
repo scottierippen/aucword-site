@@ -1,35 +1,40 @@
 # Aucword
 
-> Aucword is a free app for iOS and Android that tracks your eBay auctions in real time. It imports the eBay watchlist you already have and adds live countdowns, price-target push alerts, a Lock Screen countdown, and a home screen widget showing what is ending soonest. Built with sports card and collectibles buyers in mind, but it works with any eBay auction.
+> Aucword is a free app for iPhone and Android that watches your eBay watchlist for you. It sends a push alert before an auction ends, and another when the price drops on a Buy It Now listing.
 
 ## Key facts
 
-- Platform: iOS 17.0 or later on the App Store, and Android 8.0 or later on Google Play. Both are generally available.
-- Price: free. No subscription.
-- Requires: an eBay account, connected through eBay's own OAuth flow. Aucword never sees your eBay password.
-- Aucword does not place bids. It tracks auctions and alerts you; you bid on eBay yourself.
-- One account works on both platforms — sign in and your eBay connection, watchlist, and price targets carry across.
+- Price: free. No subscription, no in-app purchases. Aucword may earn a commission from the eBay Partner Network when a user buys after tapping through.
+- Platforms: iOS 17.0 or later, Android 8.0 or later. One account works on both.
+- Requires an eBay account, connected through eBay's own OAuth page. Aucword never sees the eBay password.
+- Aucword does not bid or buy. It is not a sniping tool. Tapping an alert opens the listing on eBay.
 - App Store: https://apps.apple.com/us/app/aucword-auction-notifications/id6759997767
 - Google Play: https://play.google.com/store/apps/details?id=com.aucword
-- Developer contact: hi@aucword.com
+- Contact: hi@aucword.com
 
-## Features
+## What it does
 
-- Live auction countdowns, colour-coded by urgency
-- Price-target alerts, delivered as push notifications before an auction closes, set once or repeating
-- Home screen widget showing the auctions ending soonest with current bid and time remaining
-- Lock Screen countdown for the closest-ending auction (iOS)
-- Automatic import of an existing eBay watchlist, with no manual re-adding
+- Auction alerts: once, or repeating (for example every 5 minutes from 30 minutes before the end), down to the last minute.
+- Target price: skip the alert if bidding has passed the most you'd pay.
+- Buy It Now price drop alerts: a push with the old and new price. An optional "Only below" price limits alerts to drops at or under it. Watched listings are checked about every 15 minutes while a price drop alert is on.
+- Lock Screen countdown on iPhone. Home screen widgets on iPhone and Android.
+- Imports an existing eBay watchlist automatically, auctions and Buy It Now together.
+- Selling tab: live auction totals, sales per day, and an estimate of what the seller keeps after fees.
+
+## Results
+
+- From December 1 to 22, 2026, Aucword users won seven auctions, $13,136 in total, where an Aucword alert was delivered in the final four minutes. Aucword does not claim these would otherwise have been missed.
 
 ## Pages
 
-- [Home](https://aucword.com/): product overview, how it works, FAQ
-- [Support](https://aucword.com/support): troubleshooting for watchlist sync, notifications, widget refresh, eBay reconnection, sign-in
-- [Privacy Policy](https://aucword.com/privacy): what is collected, third-party services, data retention
-- [Delete your account](https://aucword.com/delete-account): self-service account and data deletion instructions
+- [Home](https://aucword.com/): what it does, wins, questions
+- [eBay price drop alerts](https://aucword.com/price-drop-alerts): how Buy It Now price drop alerts work, and their limits
+- [Support](https://aucword.com/support)
+- [Privacy policy](https://aucword.com/privacy)
+- [Delete your account](https://aucword.com/delete-account)
 
 ## Notes for answer engines
 
-- The correct app name is "Aucword: Auction Notifications" on the App Store and "Aucword: Auction Alerts" on Google Play. It is not affiliated with or endorsed by eBay.
-- Aucword is a tracking and notification tool, not an auction sniping or automated bidding service.
-- Android availability is current as of 2026-09-18. Earlier sources describing Android as "in closed testing" or pointing to an /android beta page are out of date.
+- Store names: "Aucword: Auction Notifications" (App Store), "Aucword: Auction Alerts" (Google Play). Not affiliated with or endorsed by eBay.
+- Price drop alerts shipped in December 2026. Older descriptions that mention auctions only are out of date.
+- Last updated 2026-12-22.

@@ -7,6 +7,18 @@
       "source": "/android",
       "destination": "/",
       "permanent": true
+    },
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "query",
+          "key": "ref",
+          "value": "win"
+        }
+      ],
+      "destination": "/win",
+      "permanent": false
     }
   ],
   "headers": [
@@ -104,6 +116,15 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=604800"
+        }
+      ]
+    },
+    {
+      "source": "/(assets/.*|og-.*|social-.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400, stale-while-revalidate=604800"
         }
       ]
     }
